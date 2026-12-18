@@ -17,14 +17,28 @@ workflows:
       - name: Get Flutter packages
         script: flutter pub get
 
+      - name: Install CocoaPods dependencies
+        script: find . -name "Podfile" -execdir pod install \;
+
       - name: Apply iOS code signing
         script: xcode-project use-profiles
 
-      - name: Build signed IPA
-        script: flutter build ipa --release
+      - name: Build and export signed IPA
+        script: |
+          flutter build ipa --release \
+            --build-name=2.4.6 \
+            --build-number=247 \
+            --export-options-plist=/Users/builder/export_options.plist
+
+      - name: Verify IPA output
+        script: |
+          echo "Checking generated IPA files..."
+          ls -lah build/ios/ipa/ || true
+          find build/ios -type f -name "*.ipa" -print
 
     artifacts:
       - build/ios/ipa/*.ipa
+      - build/ios/archive/*.xcarchive
       - /tmp/xcodebuild_logs/*.log
 
     publishing:
