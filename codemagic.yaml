@@ -1,0 +1,29 @@
+workflows:
+  esa-ios:
+    name: ESA iOS IPA
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+
+    environment:
+      flutter: stable
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: com.orgis.esa
+      integrations:
+        app_store_connect: App Store Connect
+
+    scripts:
+      - name: Get Flutter packages
+        script: flutter pub get
+
+      - name: Apply iOS code signing profiles
+        script: xcode-project use-profiles
+
+      - name: Build signed IPA
+        script: |
+          flutter build ipa --release \
+            --export-options-plist=/Users/builder/export_options.plist
+
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
