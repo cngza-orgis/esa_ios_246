@@ -1,13 +1,11 @@
 workflows:
   esa-ios:
-    name: ESA iOS IPA
+    name: ESA iOS 2.4.6
     max_build_duration: 60
     instance_type: mac_mini_m2
 
-    # Replace this with the exact App Store Connect API key integration
-    # reference name configured in Codemagic > Team/Personal settings.
     integrations:
-      app_store_connect: YOUR_APP_STORE_CONNECT_API_KEY_NAME
+      app_store_connect: ESA-Codemagic
 
     environment:
       flutter: stable
@@ -19,7 +17,7 @@ workflows:
       - name: Get Flutter packages
         script: flutter pub get
 
-      - name: Apply iOS code signing profiles
+      - name: Apply iOS code signing
         script: xcode-project use-profiles
 
       - name: Build signed IPA
@@ -28,3 +26,9 @@ workflows:
     artifacts:
       - build/ios/ipa/*.ipa
       - /tmp/xcodebuild_logs/*.log
+
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true
+        submit_to_app_store: false
